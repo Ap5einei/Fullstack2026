@@ -64,7 +64,7 @@ router.put("/shopping/:id", function(req, res) {
         user: req.body.user
     };
     
-    itemModel.replaceOne({ "_id": req.params.id }, item).then(function() {
+    itemModel.replaceOne({ "_id": req.params.id, "user":req.session.user}, item).then(function() {
          return res.status(200).json({ "message": "Success" });
     }).catch(function(err) {
         console.log("Failed to edit item. Reason", err);
