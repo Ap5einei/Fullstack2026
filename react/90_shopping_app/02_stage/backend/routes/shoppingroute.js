@@ -5,7 +5,7 @@ const router = express.Router();
 
 // GET: Hae kaikki tuotteet ostoslistalta
 router.get("/shopping", function(req, res) {
-    itemModel.find().then(function(items) {
+    itemModel.find({"user":req.session.user}).then(function(items) {
         return res.status(200).json(items);
     }).catch(function(err) {
         console.log("Failed in finding items. Reason", err);
@@ -26,7 +26,8 @@ router.post("/shopping", function(req, res) {
     let item = new itemModel({
         type: req.body.type,
         count: req.body.count,
-        price: req.body.price
+        price: req.body.price,
+        user: req.body.user
     });
     
     item.save().then(function(savedItem) {
@@ -39,7 +40,7 @@ router.post("/shopping", function(req, res) {
 
 // DELETE: Poista tuote ID:n perusteella
 router.delete("/shopping/:id", function(req, res) {
-    itemModel.deleteOne({ "_id": req.params.id }).then(function() {
+    itemModel.deleteOne({ "_id": req.params.id, "user":req.session.id}).then(function() {
         return res.status(200).json({ "message": "Success" });
     }).catch(function(err) {
         console.log("Failed to delete item. Reason", err);
@@ -59,7 +60,8 @@ router.put("/shopping/:id", function(req, res) {
     let item = {
         type: req.body.type,
         count: req.body.count,
-        price: req.body.price
+        price: req.body.price,
+        user: req.body.user
     };
     
     itemModel.replaceOne({ "_id": req.params.id }, item).then(function() {
