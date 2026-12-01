@@ -23,7 +23,7 @@ mongoose.connect(url).then(
 
 // ´HELPER FUNCTIONS AND CONSTANTS
 
-const ttl_diff = 3600000;
+const ttl_diff = 10000;
 
 const createToken = () => {
 	return crypto.randomBytes(32).toString("hex");
