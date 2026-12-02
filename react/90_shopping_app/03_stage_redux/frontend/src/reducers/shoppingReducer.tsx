@@ -48,7 +48,7 @@ const shoppingReducer:Reducer<ShoppingState,Action> = (state = initialState, act
         case actionConstants.EDIT_ITEM_SUCCESS:{
             return state; 
     }
-        case actionConstants.FETCH_LIST_FAIL:
+        case actionConstants.FETCH_LIST_FAILED:
         case actionConstants.ADD_ITEM_FAILED:
         case actionConstants.REMOVE_ITEM_FAILED:
         case actionConstants.EDIT_ITEM_FAILED:{ 
@@ -65,7 +65,7 @@ const shoppingReducer:Reducer<ShoppingState,Action> = (state = initialState, act
         }
 
         case actionConstants.LOGOUT_SUCCESS:
-            case actionConstants.LOGOUT_FAIL:{  
+            case actionConstants.LOGOUT_FAILED:{  
                 const tempState:ShoppingState = {
                     ...state,
                     list:[] 
