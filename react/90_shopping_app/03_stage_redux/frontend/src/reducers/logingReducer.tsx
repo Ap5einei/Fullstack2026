@@ -1,0 +1,80 @@
+import * as actionConstants from '../types/actionConstant';
+import type {Reducer} from "redux";
+import type {LoginState, Action} from "../types/states";
+
+const getInitialState = ():LoginState => {
+    const temp = sessionStorage.getItem('loginState');
+    if(temp){
+
+        const state:LoginState = JSON.parse(temp) as LoginState;
+        return state;
+    }else{
+        return {
+            isLogged:false,
+            loading:false,
+            token:'',
+            user:'',          
+              error:''        
+    }
+}
+}
+
+const initialState:LoginState = getInitialState();
+
+const saveToStorage = (state:LoginState) => {
+    sessionStorage.setItem('loginState', JSON.stringify(state));
+}
+
+const loginReducer:Reducer<LoginState,Action> = (state = initialState, action)
+:LoginState => {
+    switch(action.type){
+        case actionConstants.LOADING:{
+
+          return {
+                ...state,
+                loading: true
+            }  
+        }
+        case actionConstants.STOP_LOADING:{
+            return {
+                ...state,
+                loading: false
+            }
+        }
+        case actionConstants.REGISTER_SUCCESS:{
+            const tempState:LoginState = {
+                ...state,
+                error:"Register Success"
+            }
+            saveToStorage(tempState);
+            return tempState;
+        }
+        case actionConstants.REGISTTER_FAILED:
+            case actionConstants.LOGIN_FAILED:{
+                let temp="";
+                if(action.payload){
+                    temp = action.payload as string;
+                }
+                const tempState:LoginState = {
+                    ...state,
+                    error:temp
+                }
+                saveToStorage(tempState);
+                return tempState;   
+            }
+            case actionConstants.LOGIN_SUCCESS:{
+                let temp="";
+                if(action.payload){
+                    temp = action.payload as string;
+                }
+                const tempState:LoginState = {
+                    ...state,
+                    isLogged:true,
+                    token:temp
+                }
+                saveToStorage(tempState);
+                return tempState;   
+
+}
+return state;
+}
