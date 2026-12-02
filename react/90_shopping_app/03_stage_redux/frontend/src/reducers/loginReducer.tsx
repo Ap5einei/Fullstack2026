@@ -49,8 +49,8 @@ const loginReducer:Reducer<LoginState,Action> = (state = initialState, action)
             saveToStorage(tempState);
             return tempState;
         }
-        case actionConstants.REGISTER_FAIL:
-            case actionConstants.LOGIN_FAIL:{
+        case actionConstants.REGISTER_FAILED:
+            case actionConstants.LOGIN_FAILED:{
                 let temp="";
                 if(action.payload){
                     temp = action.payload as string;
@@ -87,7 +87,7 @@ case actionConstants.LOGOUT_SUCCESS:{
     saveToStorage(tempState);
     return tempState;   
 }       
-case actionConstants.LOGOUT_FAIL:{
+case actionConstants.LOGOUT_FAILED:{
     let temp="";    
     if(action.payload){
         temp = action.payload as string;
