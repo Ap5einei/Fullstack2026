@@ -9,14 +9,14 @@ user:string;
 error:string;
 }
 
-export interface ShoppinState{
+export interface ShoppingState{
     list:ShoppingItem[];
     error:string;
 }
 
 export interface AppState{
     login:LoginState;
-    shopping:ShoppinState;
+    shopping:ShoppingState;
 }
 
 export interface Action{
@@ -24,7 +24,7 @@ export interface Action{
     payload?:ShoppingItem[]|string;
 }
 
-export interface RootReduces{
+export interface RootReducer{
     login:Reducer<LoginState,Action>;
-    shopping:Reducer<ShoppinState,Action>;
+    shopping:Reducer<ShoppingState,Action>;
 }
