@@ -43,7 +43,40 @@ const shoppingReducer:Reducer<ShoppingState,Action> = (state = initialState, act
             saveToStorage(tempState);
             return tempState;
         }
+        case actionConstants.ADD_ITEM_SUCCESS:
+        case actionConstants.REMOVE_ITEM_SUCCESS:
+        case actionConstants.EDIT_ITEM_SUCCESS:{
+            return state; 
     }
-    return state;
-};
+        case actionConstants.FETCH_LIST_FAIL:
+        case actionConstants.ADD_ITEM_FAILED:
+        case actionConstants.REMOVE_ITEM_FAILED:
+        case actionConstants.EDIT_ITEM_FAILED:{ 
+            let temp="";
+            if(action.payload){
+                temp = action.payload as string;
+            }
+            const tempState ={
+                ...state,
+                error:temp
+            }
+            saveToStorage(tempState);
+            return tempState;
+        }
+
+        case actionConstants.LOGOUT_SUCCESS:
+            case actionConstants.LOGOUT_FAIL:{  
+                const tempState:ShoppingState = {
+                    ...state,
+                    list:[] 
+                }
+                saveToStorage(tempState);
+                return tempState;
+            }
+            default:{
+                return state;
+            }   
+
+        }
+}
     export default shoppingReducer;
