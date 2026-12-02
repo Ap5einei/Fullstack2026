@@ -6,4 +6,4 @@ const Schema = mongoose.Schema({
     ttl:Number
 });
 
-module.exports = mongoose,model("session",Schema);
+module.exports = mongoose.model("session",Schema);
