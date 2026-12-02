@@ -49,8 +49,8 @@ const loginReducer:Reducer<LoginState,Action> = (state = initialState, action)
             saveToStorage(tempState);
             return tempState;
         }
-        case actionConstants.REGISTTER_FAILED:
-            case actionConstants.LOGIN_FAILED:{
+        case actionConstants.REGISTER_FAIL:
+            case actionConstants.LOGIN_FAIL:{
                 let temp="";
                 if(action.payload){
                     temp = action.payload as string;
@@ -76,5 +76,49 @@ const loginReducer:Reducer<LoginState,Action> = (state = initialState, action)
                 return tempState;   
 
 }
-return state;
+case actionConstants.LOGOUT_SUCCESS:{
+    const tempState:LoginState = {
+        ...state,
+        isLogged:false,
+        token:'',
+        user:'',
+        error:''
+    }
+    saveToStorage(tempState);
+    return tempState;   
+}       
+case actionConstants.LOGOUT_FAIL:{
+    let temp="";    
+    if(action.payload){
+        temp = action.payload as string;
+    }
+    const tempState:LoginState = {
+        loading:false,
+        isLogged:false,
+        token:'',
+        user:'',
+        error:temp 
+    }
+    saveToStorage(tempState);
+    return tempState;
 }
+
+case actionConstants.SET_USER:{
+    let temp="";        
+    if(action.payload){
+        temp = action.payload as string;
+    }
+    const tempState:LoginState = {
+        ...state,
+        user:temp       
+    }
+    saveToStorage(tempState);
+    return tempState;
+}
+default:{
+    return state;   
+}
+    }
+}
+
+export default loginReducer;
