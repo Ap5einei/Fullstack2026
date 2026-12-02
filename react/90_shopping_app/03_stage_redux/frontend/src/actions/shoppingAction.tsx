@@ -1,66 +1,155 @@
-import {loading,stopLoading,registerSuccess,registerFail,loginSuccess,loginFail,logoutSuccess,logoutFail} from './loginActions';
+import {loading,stopLoading,logoutFailed} from '../actions/loginActions';
+import ShoppingItem from '../models/ShoppingItem';
 import type {ThunkDispatch} from 'redux-thunk';
 import type {AppState,Action} from '../types/states';
-import ShoppingItem from '../models/ShoppingItem';
+import * as actionConstants from '../types/actionConstant';
 
-
-// ASYNC THUNKS 
+//ASYNC THUNKS
 
 export const getList = (token:string) => {
-    return async (dispatch:ThunkDispatch<AppState,any,Action>) => {
-        dispatch(loading());
-        const request = new Request("/api/shopping",{
-        
-
-            "headers": {
-                "token":token
-            }
-        })
-        const response = await fetch(request);
-        const list = await response.json();
-
-            dispatch({
-                type:actionConstants.FETCH_LIST_SUCCESS,
-                payload:list
-            });
-        } catch (error) {
-            dispatch(fetchListFail(error.message));
-        } finally {
-            dispatch(stopLoading());
-        }
-    }
-}       
-
-const handleFetchList = async (request:Request,dispatch:
-    ThunkDispatch<AppState,any,Action>) => {
-
-
+	return (dispatch:ThunkDispatch<AppState,any,Action>) => {
+		const request = new Request("/api/shopping",{
+			"headers":{
+				"token":token
+			}
+		})
+		handleFetch(request,"getlist",dispatch,token);
+	}
 }
-// ACTION CREATORS
+
+export const addItem = (token:string,item:ShoppingItem) => {
+	return (dispatch:ThunkDispatch<AppState,any,Action>) => {
+		const request = new Request("/api/shopping",{
+			"method":"POST",
+			"headers": {
+				"Content-Type":"application/json",
+				"token":token
+			},
+			"body":JSON.stringify(item)
+		})
+		handleFetch(request,"additem",dispatch,token);
+	}
+}
+
+export const removeItem = (token:string,id:string) => {
+	return (dispatch:ThunkDispatch<AppState,any,Action>) => {
+		const request = new Request("/api/shopping/"+id,{
+			"method":"DELETE",
+			"headers":{
+				"token":token
+			}
+		})
+		handleFetch(request,"removeitem",dispatch,token);
+	}
+}
+
+export const editItem = (token:string,item:ShoppingItem) => {
+	return (dispatch:ThunkDispatch<AppState,any,Action>) => {
+		const request = new Request("/api/shopping/"+item._id,{
+			"method":"PUT",
+			"headers":{
+				"Content-Type":"application/json",
+				"token":token
+			},
+			"body":JSON.stringify(item)
+		})
+		handleFetch(request,"edititem",dispatch,token);
+	}
+}
+const handleFetch = async (request:Request,act:string,dispatch:ThunkDispatch<AppState,any,Action>,token:string) => {
+		dispatch(loading());
+		const response = await fetch(request);
+		dispatch(stopLoading());
+		if(!response) {
+			dispatch(logoutFailed("Server never responded. Logging you out."));
+			return;
+		}
+		if(response.ok) {
+			switch(act) {
+				case "getlist": {
+					const temp = await response.json();
+					if(!temp) {
+						dispatch(fetchListFailed("Failed to parse shopping information. Try again later."));
+						return;
+					}
+					const list = temp as ShoppingItem[];
+					dispatch(fetchListSuccess(list));
+					return;
+				}
+				case "additem": {
+					dispatch(fetchItemSuccess(actionConstants.ADD_ITEM_SUCCESS));
+					dispatch(getList(token));
+					return;
+				}
+				case "removeitem": {
+					dispatch(fetchItemSuccess(actionConstants.REMOVE_ITEM_SUCCESS));
+					dispatch(getList(token));
+					return;
+				}
+				case "edititem": {
+					dispatch(fetchItemSuccess(actionConstants.EDIT_ITEM_SUCCESS));
+					dispatch(getList(token));
+					return;
+				}
+				default: {
+					return;
+				}
+			}
+		} else {
+			if(response.status === 403) {
+				dispatch(logoutFailed("Your session has expired. Logging you out."));
+				return;
+			}
+			const errorMesssage = " Server responded with a status "+response.status+" "+response.statusText;
+			switch(act) {
+				case "getlist": {
+					dispatch(fetchListFailed("Failed to fetch shopping information. " + errorMesssage ));
+					return;
+				}
+				case "additem": {
+					dispatch(fetchItemFailed(actionConstants.ADD_ITEM_FAILED,"Failed to add new item."+errorMesssage));
+					return;
+				}
+				case "removeitem": {
+					dispatch(fetchItemFailed(actionConstants.REMOVE_ITEM_FAILED,"Failed to remove item."+errorMesssage));
+					return;
+				}
+				case "edititem": {
+					dispatch(fetchItemFailed(actionConstants.EDIT_ITEM_FAILED,"Failed to edit item."+errorMesssage));
+					return;
+				}
+				default: {
+					return;
+				}
+			}
+		}
+}
+
+//ACTION CREATORS
+
 const fetchListSuccess = (list:ShoppingItem[]) => {
-    return {    
-        type:actionConstants.FETCH_LIST_SUCCESS,
-        payload:list    
-
-    }
+	return {
+		type:actionConstants.FETCH_LIST_SUCCESS,
+		payload:list
+	}
 }
 
-CONST fetchListFail = (error:string) => {
-    return {
-        type:actionConstants.FETCH_LIST_FAIL,
-        payload:error
-    }
+const fetchListFailed = (error:string) => {
+	return {
+		type:actionConstants.FETCH_LIST_FAILED,
+		payload:error
+	}
 }
 
-const fetchItemSuccess = (item:ShoppingItem) => {
-    return {
-        type:type 
-    }
+const fetchItemSuccess = (type:string) => {
+	return {
+		type:type
+	}
 }
 
-const fetchItemFail = (error:string) => {
-    return {
-        type:type,
-        payload:error
-    }
+const fetchItemFailed = (type:string,error:string) => {
+	return {
+		type:type,
+		payload:error
+	}
 }
