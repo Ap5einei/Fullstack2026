@@ -1,0 +1,24 @@
+// COMMON 
+
+export const Loading = "LOADING";
+
+export const STOP_LOADING = "STOP_LOADING"; 
+
+// Login
+export const REGISTER_SUCCESS = "REGISTER_SUCCESS";
+export const REGISTER_FAIL = "REGISTER_FAIL";
+export const LOGIN_SUCCESS = "LOGIN_SUCCESS";
+export const LOGIN_FAIL = "LOGIN_FAIL";
+export const LOGOUt_SUCCESS = "LOGOUT_SUCCESS";
+export const LOGOUT_FAIL = "LOGOUT_FAIL";
+export const SET_USER = "SET_USER";
+
+//Shopping
+export const FETCH_LIST_SUCCESS = "FETCH_LIST_SUCCESS";
+export const FETCH_LIST_FAIL = "FETCH_LIST_FAIL";
+export const ADD_ITEM_SUCCESS = "ADD_ITEM_SUCCESS";
+export const ADD_ITEM_FAILED = "ADD_ITEM_FAILED";
+export const REMOVE_ITEM_SUCCESS = "REMOVE_ITEM_SUCCESS";
+export const REMOVE_ITEM_FAILED = "REMOVE_ITEM_FAILED";
+export const EDIT_ITEM_SUCCESS = "EDIT_ITEM_SUCCESS";
+export const EDIT_ITEM_FAILED = "EDIT_ITEM_FAILED";
