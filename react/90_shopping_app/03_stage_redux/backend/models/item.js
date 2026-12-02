@@ -1,10 +1,10 @@
 const mongoose = require("mongoose");
 
 const Schema = mongoose.Schema({
-    type:String,
-    count:Number,
-    price:Number,
-    user:{type:String,index:true}
-})
+    type: String,
+    count: Number,
+    price: Number,
+    user: { type: String, index: true }
+});
 
-module.exports = mongoose.model("Item",Schema);
+module.exports = mongoose.model("Item", Schema);
