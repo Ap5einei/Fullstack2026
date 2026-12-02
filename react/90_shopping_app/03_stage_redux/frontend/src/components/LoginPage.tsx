@@ -10,20 +10,14 @@ interface State {
 	password:string;
 }
 
-interface Props {
-	register(user:User):void;
-	login(user:User):void;
-	setError(error:string):void;
-}
-
-const LoginPage = (props:Props) => {
+const LoginPage = () => {
 
 	const [state,setState] = useState<State>({
 		username:"",
 		password:""
 	})
 
-    const dispatch = useDispatch<thunkDispatch<AppState,any,Action>>();
+    const dispatch:thunkDispatch<AppState,any,Action> =useDispatch();
 	
 	const onChange = (event:React.ChangeEvent<HTMLInputElement>) => {
 		setState((state) => {
@@ -41,7 +35,7 @@ const LoginPage = (props:Props) => {
             return;
 		}
 		const user = new User(state.username,state.password);
-		props.register(user);
+		dispatch(register(user));
 	}
 	
 	 const onLogin = (event:React.SyntheticEvent) => {
@@ -51,7 +45,7 @@ const LoginPage = (props:Props) => {
 			return;
 		}
 		const user = new User(state.username,state.password);
-		props.login(user);
+		dispatch(login(user));
 	}
 	return(
 		<div style={{"maxWidth":"40%","textAlign":"center","margin":"auto","backgroundColor":"lightblue"}}>
