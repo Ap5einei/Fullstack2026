@@ -48,7 +48,7 @@ export const getList = createAsyncThunk("getlist",async (token:string,thunkAPI) 
 	}
 })
 
-export const addItem = createAsyncThunk("additem", async (data:FetchItem",thunkAPI) => {
+export const addItem = createAsyncThunk("additem", async (data:FetchItem,thunkAPI) => {
 	const request = new Request("/api/shopping",{
 		"method":"POST",
 		"headers":{
@@ -62,7 +62,7 @@ export const addItem = createAsyncThunk("additem", async (data:FetchItem",thunkA
 	thunkAPI.dispatch(stopLoading());
 	if(response.ok) {
 		thunkAPI.dispatch(getList(data.token));
-		reutrn {"message":"","token":""}
+		return {"message":"","token":""}
 	} else {
 		if(response.status === 403) {
 			thunkAPI.dispatch(logout({
@@ -98,12 +98,11 @@ export const removeItem = createAsyncThunk("removeitem",async (data:Message,thun
 		}
 	}
 	return {"message":"Server responded with a status "+response.status+" "+response.statusText,"token":""}		
-	}
 })
 
 export const editItem = createAsyncThunk("edititem",async (data:FetchItem,thunkAPI) => {
 	const request = new Request("/api/shopping/"+data.item.id,{
-		"method":"POST",
+		"method":"PUT",
 		"headers":{
 			"Content-Type":"application/json",
 			"token":data.token
@@ -115,7 +114,7 @@ export const editItem = createAsyncThunk("edititem",async (data:FetchItem,thunkA
 	thunkAPI.dispatch(stopLoading());
 	if(response.ok) {
 		thunkAPI.dispatch(getList(data.token));
-		return {"message":"","token:""}
+		return {"message":"","token":""}
 	} else {
 		if(response.status === 403) {
 			thunkAPI.dispatch(logout({
@@ -126,6 +125,53 @@ export const editItem = createAsyncThunk("edititem",async (data:FetchItem,thunkA
 		}
 	}
 	return {"message":"Server responded with a status "+response.status+" "+response.statusText,"token":""}		
-	}
+})
+
+const shoppingSlice = createSlice({
+	"name":"shopping",
+	initialState,
+	reducers:{},
+	extraReducers:(builder) => {
+		builder.addCase(getList.fulfilled,(state,action) => {
+		if(Array.isArray(action.payload)) {
+			state.list = action.payload as  ShoppingItem[];
+			state.error = "";
+		} else {
+			const data = action.payload as Message;
+			if(data.message) {
+				state.error = data.message;
+			}
+		}
+		saveToStorage(state);
+		})
+		builder.addCase(addItem.fulfilled,(state,action) => {
+			const data = action.payload as Message;
+			if(data.message) {
+				state.error = data.message;
+			} else {
+				state.error = "";
+			}
+			saveToStorage(state);	
+		})
+		builder.addCase(removeItem.fulfilled,(state,action) => {
+			const data = action.payload as Message;
+			if(data.message) {
+				state.error = data.message;
+			} else {
+				state.error = "";
+			}
+			saveToStorage(state);	
+		})
+		builder.addCase(editItem.fulfilled,(state,action) => {
+			const data = action.payload as Message;
+			if(data.message) {
+				state.error = data.message;
+			} else {
+				state.error = "";
+			}
+			saveToStorage(state);	
+		})
 	}
 })
+
+export default shoppingSlice.reducer
