@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const shoppingRoute = require("./routes/shoppingroute");
@@ -10,7 +11,7 @@ const app = express();
 
 app.use(express.json());
 
-mongoose.connect("mongodb://localhost/fullstackshopping").then(
+mongoose.connect(process.env.MONGODB_URL).then(
 	() => console.log("Connected to Mongodb"),
 	(err) => console.log("Failed to connect to Mongodb. Reason",err)
 )
