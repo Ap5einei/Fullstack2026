@@ -1,6 +1,7 @@
 import User from '../models/User';
 import type {LoginState,Token,Message} from '../types/states';
 import {createSlice,createAsyncThunk} from '@reduxjs/toolkit';
+import {getList} from './shoppingSlice';
 
 const getInitialState = ():LoginState => {
 	const temp = sessionStorage.getItem("loginstate");
@@ -106,7 +107,7 @@ const loginSlice = createSlice({
 			state.error = "";
 		})
 		builder.addCase(register.fulfilled,(state,action) => {
-			state.loading = false,
+			state.loading = false;
 			const message = action.payload as Message;
 			state.error = message.message;
 			saveToStorage(state);
